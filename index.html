@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PI6 Class 6</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1a2e;color:#e8edf5;min-height:100vh}
+.app{max-width:920px;margin:0 auto;padding:1.5rem}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+.course-tag{background:#1e3a6e;color:#7eb3f5;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:20px}
+.progress-bar{display:flex;gap:6px}
+.pb-dot{width:10px;height:10px;border-radius:50%;background:#1e3a6e;cursor:pointer;transition:.2s}
+.pb-dot.done{background:#27ae60}
+.pb-dot.active{background:#f39c12;transform:scale(1.3)}
+.section{display:none;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+.card{background:#162035;border:1px solid #1e3a6e;border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+.card-dark{background:#0d1829;border-color:#1a2f52}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 12px;border-radius:20px;margin-bottom:.75rem}
+.tag-warm{background:#3d2000;color:#f39c12;border:1px solid #7a4500}
+.tag-read{background:#200030;color:#c084fc;border:1px solid #6a20a0}
+.tag-vocab{background:#001a3d;color:#7eb3f5;border:1px solid #1e5090}
+.tag-gram{background:#003320;color:#2ecc71;border:1px solid #0a6640}
+.tag-speak{background:#2a000a;color:#f9a8d4;border:1px solid #7a1040}
+.tag-wrap{background:#1a0040;color:#b09aea;border:1px solid #4a2a90}
+.section-title{font-size:1.4rem;font-weight:700;margin-bottom:.3rem}
+.section-sub{color:#8aa4c8;font-size:14px;margin-bottom:1.25rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#1e5090;color:#fff}.btn-primary:hover{background:#2a6ab8}
+.btn-green{background:#1a6e3a;color:#fff}.btn-green:hover{background:#228f4a}
+.btn-amber{background:#7a4500;color:#fff}.btn-amber:hover{background:#9a5a00}
+.btn-purple{background:#4a2a90;color:#fff}.btn-purple:hover{background:#6a3ab0}
+.btn-outline{background:transparent;color:#7eb3f5;border:1px solid #1e3a6e}.btn-outline:hover{background:#1e3a6e}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-nav{background:#1a2f52;color:#e8edf5;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-weight:600}
+.btn-nav:hover{background:#1e3a6e}
+.btn-nav.next{background:#1e5090;color:#fff}
+.nav-row{display:flex;gap:10px;justify-content:space-between;margin-top:1.5rem}
+.timer-box{display:flex;align-items:center;gap:10px;background:#0d1829;border:1px solid #1e3a6e;border-radius:10px;padding:.6rem 1rem;margin-bottom:1rem;width:fit-content;flex-wrap:wrap}
+.timer-display{font-size:1.3rem;font-weight:700;color:#f39c12;font-variant-numeric:tabular-nums;min-width:52px}
+.timer-display.urgent{color:#e74c3c;animation:pulse .5s infinite alternate}
+.agenda-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.ag-pill{border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600}
+.ag1{background:#3d2000;color:#f39c12}
+.ag2{background:#200030;color:#c084fc}
+.ag3{background:#001a3d;color:#7eb3f5}
+.ag4{background:#003320;color:#2ecc71}
+.ag5{background:#2a000a;color:#f9a8d4}
+.ag6{background:#1a0040;color:#b09aea}
+
+/* VOTE BUTTONS */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.vote-btn{background:#0d1829;border:2px solid #1e3a6e;border-radius:12px;padding:1rem;font-size:14px;color:#c8d8f0;cursor:pointer;transition:.2s;text-align:center;font-weight:500}
+.vote-btn:hover{border-color:#3a7ad4;background:#111f3a}
+.vote-btn.agree{border-color:#27ae60;background:#0a2e18;color:#2ecc71}
+.vote-btn.disagree{border-color:#e74c3c;background:#2e0a0a;color:#e74c3c}
+.vote-btn.selected{transform:scale(1.02)}
+.bar-wrap{margin-top:.5rem}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:#7eb3f5;margin-bottom:3px}
+.bar-bg{background:#0d1829;border-radius:20px;height:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;transition:width .5s ease}
+.bar-agree{background:#27ae60}
+.bar-disagree{background:#e74c3c}
+
+/* STATEMENT CARDS */
+.stmt-card{background:#0d1829;border:1px solid #1e3a6e;border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:.75rem}
+.stmt-text{font-size:15px;color:#e8edf5;margin-bottom:.6rem;font-style:italic}
+.stmt-votes{display:flex;gap:8px;flex-wrap:wrap}
+.sv-btn{padding:5px 16px;border-radius:8px;border:1px solid;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.sv-agree{background:#001a08;border-color:#27ae60;color:#2ecc71}.sv-agree:hover{background:#0a2e18}
+.sv-disagree{background:#1a0000;border-color:#e74c3c;color:#e74c3c}.sv-disagree:hover{background:#2e0a0a}
+.sv-neither{background:#111f3a;border-color:#1e5090;color:#7eb3f5}.sv-neither:hover{background:#1e3a6e}
+.sv-btn.picked{opacity:1;transform:scale(1.05)}
+.sv-result{font-size:12px;color:#7eb3f5;margin-top:.5rem;display:none;font-style:italic}
+
+/* READING */
+.reading-text{background:#0d1829;border:1px solid #1e3a6e;border-radius:12px;padding:1.5rem;font-size:14px;color:#c8d8f0;line-height:1.85;margin:1rem 0}
+.reading-text h3{color:#c084fc;font-size:1rem;margin-bottom:.75rem;font-weight:700}
+.reading-text p{margin-bottom:.9rem}
+.reading-text p:last-child{margin-bottom:0}
+.highlight{background:#1a1400;border-left:3px solid #f39c12;padding:2px 6px;border-radius:0 4px 4px 0;cursor:pointer;transition:.2s;display:inline}
+.highlight:hover{background:#2a2000}
+.highlight.found{background:#0a2e18;border-left-color:#27ae60;color:#2ecc71}
+
+/* READING ACTIVITIES */
+.para-match{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.para-item{background:#0d1829;border:2px solid #1e3a6e;border-radius:10px;padding:.85rem 1rem;font-size:13px;color:#c8d8f0;cursor:pointer;transition:.2s;min-height:60px;display:flex;align-items:center}
+.para-item:hover{border-color:#3a7ad4}
+.para-item.sel{border-color:#f39c12;background:#1a1400}
+.para-item.matched{border-color:#27ae60;background:#0a2e18;color:#2ecc71;pointer-events:none}
+.para-item.wf{border-color:#e74c3c;animation:shake .3s}
+.para-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#5a7aaa;margin-bottom:4px}
+
+/* V-OPT generic */
+.v-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v-opt{background:#111f3a;border:1px solid #1e3a6e;border-radius:8px;padding:.6rem 1rem;font-size:14px;color:#c8d8f0;cursor:pointer;transition:.15s;text-align:center}
+.v-opt:hover{border-color:#3a7ad4;background:#1a2f52}
+.v-opt.correct{border-color:#27ae60;background:#0a2e18;color:#2ecc71;pointer-events:none}
+.v-opt.wrong{border-color:#e74c3c;background:#2e0a0a;color:#e74c3c;animation:shake .3s}
+.q-box{background:#0d1829;border:1px solid #1e3a6e;border-radius:12px;padding:1.2rem;margin-bottom:.75rem}
+.q-text{font-size:14px;color:#c8d8f0;margin-bottom:.75rem;line-height:1.6}
+
+/* WORD FORMATION TABLE */
+.wf-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13px}
+.wf-table th{background:#0d1829;color:#7eb3f5;padding:9px 12px;text-align:left;font-weight:600;border-bottom:1px solid #1e3a6e}
+.wf-table td{padding:8px 12px;border-bottom:1px solid #111f3a;vertical-align:middle}
+.wf-table tr:last-child td{border-bottom:none}
+.wf-inp{background:#111f3a;border:1px solid #1e5090;border-radius:6px;color:#fff;padding:3px 8px;font-size:13px;width:100%;outline:none}
+.wf-inp:focus{border-color:#3a7ad4}
+.wf-inp.correct{border-color:#27ae60;background:#0a2e18;color:#2ecc71}
+.wf-inp.wrong{border-color:#e74c3c;background:#2e0a0a}
+.wf-given{color:#c084fc;font-weight:600}
+
+/* FIB */
+.fib-row{background:#0d1829;border:1px solid #1e3a6e;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.75rem;font-size:14px;color:#c8d8f0;line-height:2.2}
+.fib-inp{background:#111f3a;border:1px solid #1e5090;border-radius:6px;color:#fff;padding:3px 8px;font-size:14px;min-width:140px;outline:none}
+.fib-inp:focus{border-color:#3a7ad4}
+.fib-inp.correct{border-color:#27ae60;background:#0a2e18;color:#2ecc71}
+.fib-inp.wrong{border-color:#e74c3c;background:#2e0a0a}
+
+/* GRAMMAR BOXES */
+.grammar-box{background:#001a08;border:1px solid #0a6640;border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0}
+.grammar-box h3{color:#2ecc71;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem}
+.grammar-rule{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.5rem}
+.gr-card{border-radius:10px;padding:.9rem 1rem;border:1px solid;font-size:13px}
+.gr-pp{background:#001a3d;border-color:#1e5090;color:#7eb3f5}
+.gr-ppp{background:#003320;border-color:#0a6640;color:#2ecc71}
+.gr-label{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.gr-ex{font-style:italic;font-size:12px;margin-top:6px;opacity:.85}
+
+/* SPEAKING */
+.quality-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.q-card{background:#0d1829;border:2px solid #1e3a6e;border-radius:12px;padding:1rem;cursor:pointer;transition:.2s;text-align:center}
+.q-card:hover{border-color:#3a7ad4}
+.q-card.voted-a{border-color:#27ae60;background:#0a2e18}
+.q-card.voted-d{border-color:#e74c3c;background:#2e0a0a}
+.q-card.voted-n{border-color:#f39c12;background:#1a1400}
+.q-icon{font-size:1.5rem;margin-bottom:6px}
+.q-label{font-size:13px;font-weight:600;color:#e8edf5}
+.q-rating{font-size:11px;margin-top:5px;min-height:16px}
+
+.discuss-prompt{background:#1a0040;border:1px solid #4a2a90;border-radius:12px;padding:1.25rem 1.5rem;margin:1rem 0;font-size:1rem;color:#c084fc;font-style:italic;line-height:1.6;min-height:70px;display:flex;align-items:center}
+.ph-bank{background:#0d1829;border:1px solid #4a2a90;border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.ph-bank h3{color:#b09aea;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.ph-pills{display:flex;flex-wrap:wrap;gap:6px}
+.ph-pill{background:#1a0040;border:1px solid #4a2a90;color:#b09aea;border-radius:20px;padding:4px 12px;font-size:13px;font-style:italic}
+
+.score-pill{background:#f39c12;color:#0f1a2e;font-weight:700;border-radius:20px;padding:4px 14px;font-size:13px;display:inline-block}
+.exit-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:1rem}
+.exit-card{background:#0d1829;border:1px solid #4a2a90;border-radius:12px;padding:1.1rem;text-align:center}
+.exit-num{font-size:2rem;font-weight:700;color:#b09aea}
+.exit-desc{font-size:13px;color:#8aa4c8;margin-top:6px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+@media(max-width:600px){
+  .vote-grid,.para-match,.v-opts,.grammar-rule,.quality-grid,.two-col,.exit-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top-bar">
+  <span class="course-tag">Pre-Independent 6 · Class 6</span>
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- ══════════ COVER ══════════ -->
+<div class="section active" id="sec0">
+  <div class="card" style="text-align:center;padding:2.5rem 2rem">
+    <div style="font-size:3rem;margin-bottom:.75rem">🎓</div>
+    <div class="section-title" style="font-size:1.8rem">Lifelong Learning</div>
+    <p style="color:#7eb3f5;margin-bottom:.25rem">Unit 4 · Lesson 1 — Class 6</p>
+    <p style="color:#5a7aaa;font-size:13px;margin-bottom:1.5rem">What Makes a Good Educator?</p>
+    <div class="agenda-row" style="justify-content:center">
+      <span class="ag-pill ag1">🔥 Warm-up 15'</span>
+      <span class="ag-pill ag2">📖 Reading 30'</span>
+      <span class="ag-pill ag3">💬 Discussion 15'</span>
+      <span class="ag-pill ag4">📝 Vocabulary 25'</span>
+      <span class="ag-pill ag5">📐 Grammar 20'</span>
+      <span class="ag-pill ag6">🗣️ Speaking 15'</span>
+    </div>
+    <div style="margin:1.25rem 0;text-align:left;background:#0d1829;border:1px solid #1e3a6e;border-radius:10px;padding:1rem 1.25rem">
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#7eb3f5;margin-bottom:.6rem">Class objectives</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:#c8d8f0">
+        <div>🎓 Discuss the value of higher education</div>
+        <div>📖 Analyse a reading with empathy strategies</div>
+        <div>📝 Use word formation across 4 grammatical forms</div>
+        <div>📐 Distinguish past perfect from past perfect progressive</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="font-size:15px;padding:12px 32px" onclick="goTo(1)">Start class →</button>
+  </div>
+</div>
+
+<!-- ══════════ WARM-UP: UNIT OPENER ══════════ -->
+<div class="section" id="sec1">
+  <span class="tag tag-warm">🔥 Warm-up — Unit Opener</span>
+  <div class="section-title">Higher Education — Hot Takes 🔥</div>
+  <div class="section-sub">Unit 4 starts with a big question. Before you discuss, vote — then defend your position!</div>
+
+  <!-- BIG VOTE -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.5rem;font-size:1rem">The big question:</p>
+    <p style="font-size:1.15rem;color:#fde68a;font-style:italic;margin-bottom:1rem">"Higher education should be free for all."</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Vote first — no discussion yet! Then we compare results.</p>
+    <div class="vote-grid">
+      <button class="vote-btn" id="voteAgree" onclick="castVote('agree')">👍 I agree</button>
+      <button class="vote-btn" id="voteDisagree" onclick="castVote('disagree')">👎 I disagree</button>
+    </div>
+    <div id="voteResult" style="display:none">
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Agree</span><span id="agreeCount">0</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-agree" id="agreeBar" style="width:0%"></div></div>
+      </div>
+      <div class="bar-wrap" style="margin-top:.5rem">
+        <div class="bar-label"><span>Disagree</span><span id="disagreeCount">0</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-disagree" id="disagreeBar" style="width:0%"></div></div>
+      </div>
+      <p style="font-size:12px;color:#7eb3f5;margin-top:.5rem">Now discuss — try to convince someone to change their vote!</p>
+    </div>
+  </div>
+
+  <!-- CONSIDER THESE POINTS -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.75rem">Consider these angles — which changes your mind the most?</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Read each statement. Click whether you agree, disagree, or are not sure. Then discuss your reasons in breakout rooms.</p>
+
+    <div id="stmtContainer"></div>
+
+    <div class="timer-box" style="margin-top:1rem">
+      <span style="font-size:13px;color:#7eb3f5">Breakout:</span>
+      <span class="timer-display" id="tw">5:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('tw',300)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('tw',300)">↺</button>
+    </div>
+    <p style="font-size:13px;color:#8aa4c8">In your group: which point do you find most convincing? Share with the class when you return.</p>
+  </div>
+
+  <!-- QUICK KNOWLEDGE CHECK -->
+  <div class="card" style="background:#0d1829">
+    <p style="font-weight:600;margin-bottom:.5rem">Quick knowledge check — chat race! ⚡</p>
+    <p style="font-size:14px;color:#c8d8f0;margin-bottom:.75rem">Your teacher will ask these one by one. First to type the correct answer in the chat gets a point!</p>
+    <div id="chatRaceContainer"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(0)">← Back</button>
+    <button class="btn-nav next" onclick="goTo(2)">Reading →</button>
+  </div>
+</div>
+
+<!-- ══════════ READING ══════════ -->
+<div class="section" id="sec2">
+  <span class="tag tag-read">📖 Reading</span>
+  <div class="section-title">The Teacher Who Couldn't Read</div>
+  <div class="section-sub">Before you read: What qualities does a good teacher need? Write one word in the chat.</div>
+
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.5rem">Read John Corcoran's story. As you read, click the <span style="color:#f39c12">highlighted phrases</span> — they contain key ideas you will need for the activities.</p>
+    <div class="reading-text" id="readingText"></div>
+  </div>
+
+  <!-- ACTIVITY 1: PARA PURPOSE MATCH -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Activity 1 — Paragraph purpose match 🗓️</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Each paragraph has a main purpose. Click a paragraph label on the left, then click the matching purpose on the right.</p>
+    <div class="para-match">
+      <div id="paraLeft"></div>
+      <div id="paraRight"></div>
+    </div>
+    <div id="paraFb" style="font-size:14px;min-height:18px;margin-top:.4rem"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:.4rem">
+      <span id="paraScore" style="font-size:14px;font-weight:600;color:#f39c12"></span>
+      <button class="btn btn-sm btn-outline" onclick="initParaMatch()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ACTIVITY 2: COMPREHENSION CLICK -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Activity 2 — What does the text say? 🎯</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Choose the best answer based on the text. No guessing — go back and check!</p>
+    <div id="compContainer"></div>
+    <div id="compScore" style="font-size:14px;font-weight:600;color:#f39c12;min-height:18px;margin-top:.25rem"></div>
+  </div>
+
+  <!-- ACTIVITY 3: EMPATHY DETECTIVE -->
+  <div class="card" style="border-color:#6a20a0;background:#100020">
+    <p style="font-weight:600;margin-bottom:.25rem;color:#c084fc">Activity 3 — Empathy detective 🔍</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">For each person, choose how they most likely felt — and find evidence in the text to support your answer.</p>
+    <div id="empathyContainer"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(1)">← Warm-up</button>
+    <button class="btn-nav next" onclick="goTo(3)">Discussion →</button>
+  </div>
+</div>
+
+<!-- ══════════ POST-READING DISCUSSION ══════════ -->
+<div class="section" id="sec3">
+  <span class="tag tag-read">💬 Post-reading Discussion</span>
+  <div class="section-title">Going Deeper</div>
+  <div class="section-sub">The text raises big questions about empathy, education, and second chances. Let's talk.</div>
+
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.75rem">Discuss in groups — 3 rounds, 3 minutes each</p>
+    <div class="timer-box">
+      <span style="font-size:13px;color:#7eb3f5">Round time:</span>
+      <span class="timer-display" id="td">3:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('td',180)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('td',180)">↺</button>
+    </div>
+    <div id="discussCards"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:.5rem" onclick="nextDiscuss()">Next question →</button>
+  </div>
+
+  <!-- EMPATHY vs SYMPATHY -->
+  <div class="card" style="border-color:#0a6640;background:#001a08">
+    <p style="font-weight:600;margin-bottom:.5rem;color:#2ecc71">Empathy vs Sympathy — what is the difference?</p>
+    <p style="font-size:14px;color:#c8d8f0;margin-bottom:.75rem">Read the definition from your book. Then discuss: Did John's students show empathy or sympathy toward him? What about the people who helped him learn to read?</p>
+    <div style="background:#0a2e18;border-radius:10px;padding:1rem;font-size:14px;color:#9fe1cb;font-style:italic;line-height:1.7;margin-bottom:.75rem">
+      "Empathy is the ability to identify and understand other people's emotions — putting yourself in their shoes. Sympathy is when you feel sad or sorry for someone, but without truly understanding their perspective."
+    </div>
+    <div class="ph-bank">
+      <h3>Useful language</h3>
+      <div class="ph-pills">
+        <span class="ph-pill">I think John's students showed empathy because...</span>
+        <span class="ph-pill">Sympathy would have looked different — for example...</span>
+        <span class="ph-pill">Putting yourself in John's shoes, you would feel...</span>
+        <span class="ph-pill">The evidence in the text that supports this is...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(2)">← Reading</button>
+    <button class="btn-nav next" onclick="goTo(4)">Vocabulary →</button>
+  </div>
+</div>
+
+<!-- ══════════ VOCABULARY ══════════ -->
+<div class="section" id="sec4">
+  <span class="tag tag-vocab">📝 Vocabulary</span>
+  <div class="section-title">Word Formation — 4 Rounds</div>
+  <div class="section-sub">Same root, different forms. Master the pattern and you multiply your vocabulary instantly.</div>
+
+  <!-- ROUND 1: TABLE COMPLETION -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Round 1 — Complete the word formation table ✍️</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Fill in the missing forms. The given word is shown in purple. Use a dictionary if needed.</p>
+    <div class="timer-box">
+      <span style="font-size:13px;color:#7eb3f5">Solo time:</span>
+      <span class="timer-display" id="tv1">6:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('tv1',360)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('tv1',360)">↺</button>
+    </div>
+    <table class="wf-table" id="wfTable">
+      <thead><tr><th>Noun (thing)</th><th>Noun (person)</th><th>Adjective</th><th>Verb</th></tr></thead>
+      <tbody id="wfBody"></tbody>
+    </table>
+    <button class="btn btn-green" style="margin-top:.75rem" onclick="checkWFTable()">Check answers ✓</button>
+    <div id="wfResult" style="margin-top:.5rem;font-size:14px;min-height:16px"></div>
+  </div>
+
+  <!-- ROUND 2: SENTENCE COMPLETION (book) -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Round 2 — Complete the sentences (book exercise B) 📖</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Use the correct form of the word in parentheses.</p>
+    <div id="vFibContainer"></div>
+    <button class="btn btn-green" style="margin-top:.75rem" onclick="checkVFib()">Check answers ✓</button>
+    <div id="vFibResult" style="margin-top:.5rem;font-size:14px;min-height:16px"></div>
+  </div>
+
+  <!-- ROUND 3: CHOOSE THE CORRECT FORM -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Round 3 — Which form is correct? 🎮</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Click the correct word form for each sentence.</p>
+    <div id="vChoiceContainer"></div>
+    <div id="vChoiceScore" style="font-size:14px;font-weight:600;color:#f39c12;min-height:18px;margin-top:.25rem"></div>
+  </div>
+
+  <!-- ROUND 4: WORD FAMILIES SPRINT -->
+  <div class="card" style="border-color:#0a6640;background:#001a08">
+    <p style="font-weight:600;margin-bottom:.25rem;color:#2ecc71">Round 4 — Word family sprint (pairs, 4 min) ⚡</p>
+    <p style="font-size:14px;color:#c8d8f0;margin-bottom:.75rem">With your partner, complete as many of these challenges as you can before the timer runs out!</p>
+    <div class="timer-box">
+      <span style="font-size:13px;color:#7eb3f5">Sprint:</span>
+      <span class="timer-display" id="tv4">4:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('tv4',240)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('tv4',240)">↺</button>
+    </div>
+    <div id="sprintContainer"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(3)">← Discussion</button>
+    <button class="btn-nav next" onclick="goTo(5)">Grammar →</button>
+  </div>
+</div>
+
+<!-- ══════════ GRAMMAR ══════════ -->
+<div class="section" id="sec5">
+  <span class="tag tag-gram">📐 Grammar</span>
+  <div class="section-title">Past Perfect vs Past Perfect Progressive</div>
+  <div class="section-sub">Both look back from a point in the past — but they say different things.</div>
+
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.75rem">The difference — from the text</p>
+    <div class="grammar-rule">
+      <div class="gr-card gr-pp">
+        <div class="gr-label">Past Perfect</div>
+        <p>A completed action that happened before a moment in the past.</p>
+        <p class="gr-ex">"By the time he finished fifth grade, John <strong>had given up</strong> trying to read."</p>
+        <p style="font-size:11px;margin-top:6px;color:#5a7aaa">had + past participle</p>
+      </div>
+      <div class="gr-card gr-ppp">
+        <div class="gr-label">Past Perfect Progressive</div>
+        <p>An action in progress for a period of time up to a moment in the past.</p>
+        <p class="gr-ex">"By the time he retired, John <strong>had been teaching</strong> for 17 years."</p>
+        <p style="font-size:11px;margin-top:6px;color:#5a7aaa">had been + verb-ing</p>
+      </div>
+    </div>
+    <div style="background:#111f3a;border:1px solid #1e5090;border-radius:8px;padding:.75rem 1rem;font-size:13px;color:#7eb3f5">
+      <strong>Key signal words:</strong> "by the time...", "by the age of...", "when...", "before...", "after...", "for [period of time]" (progressive), "already" (perfect)
+    </div>
+  </div>
+
+  <!-- ACTIVITY A: CHOOSE -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Activity A — Choose the correct form 🎯</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Click the correct option for each sentence.</p>
+    <div id="gramChoiceContainer"></div>
+    <div id="gramChoiceScore" style="font-size:14px;font-weight:600;color:#f39c12;min-height:18px;margin-top:.25rem"></div>
+  </div>
+
+  <!-- ACTIVITY B: PETER TABICHI -->
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.25rem">Activity B — Complete the article: Peter Tabichi 📝</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Use past perfect or past perfect progressive. The verb is given in parentheses.</p>
+    <div id="gramFibContainer"></div>
+    <button class="btn btn-green" style="margin-top:.75rem" onclick="checkGramFib()">Check answers ✓</button>
+    <div id="gramFibResult" style="margin-top:.5rem;font-size:14px;min-height:16px"></div>
+  </div>
+
+  <!-- ACTIVITY C: WRITE YOUR OWN -->
+  <div class="card" style="border-color:#0a6640;background:#001a08">
+    <p style="font-weight:600;margin-bottom:.5rem;color:#2ecc71">Activity C — Your timeline (pairs, 3 min) ✍️</p>
+    <p style="font-size:14px;color:#c8d8f0;margin-bottom:.75rem">Think about an important moment in your life — a graduation, a new job, moving to a new place. Write 2 sentences: one with past perfect and one with past perfect progressive. Share with your partner.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:#9fe1cb">
+      <div style="background:#0a2e18;border-radius:8px;padding:.7rem;text-align:center">Example PP: "By the time I graduated, I had studied English for 6 years."</div>
+      <div style="background:#0a2e18;border-radius:8px;padding:.7rem;text-align:center">Example PPP: "When I got the job, I had been looking for work for 3 months."</div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(4)">← Vocabulary</button>
+    <button class="btn-nav next" onclick="goTo(6)">Speaking →</button>
+  </div>
+</div>
+
+<!-- ══════════ SPEAKING ══════════ -->
+<div class="section" id="sec6">
+  <span class="tag tag-speak">🗣️ Speaking</span>
+  <div class="section-title">What Makes a Good Educator?</div>
+  <div class="section-sub">Rate the qualities, debate the ranking, then connect it to John Corcoran's story.</div>
+
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.5rem">Part 1 — Rate the qualities 🗳️</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Click each quality to rate it: Essential ✅ · Nice to have 🟡 · Not important ❌</p>
+    <div class="quality-grid" id="qualityGrid"></div>
+    <p style="font-size:12px;color:#7eb3f5;margin-top:.75rem">Now compare with your partner — where do you disagree? That is your debate starting point!</p>
+  </div>
+
+  <div class="card">
+    <p style="font-weight:600;margin-bottom:.5rem">Part 2 — Defend your ranking 🎤</p>
+    <p style="font-size:13px;color:#8aa4c8;margin-bottom:.75rem">Use the prompt generator. Your partner picks a quality you rated differently — you have 60 seconds to defend your choice.</p>
+    <div class="timer-box">
+      <span style="font-size:13px;color:#7eb3f5">Defend:</span>
+      <span class="timer-display" id="ts">1:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('ts',60)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('ts',60)">↺</button>
+    </div>
+    <div class="discuss-prompt" id="spPrompt">Click Generate to get a discussion question.</div>
+    <button class="btn btn-purple" style="margin-top:.5rem" onclick="genSpeakPrompt()">🎲 Generate question</button>
+
+    <div class="ph-bank" style="margin-top:1rem">
+      <h3>Language to use</h3>
+      <div class="ph-pills">
+        <span class="ph-pill">I think the most important quality is... because...</span>
+        <span class="ph-pill">I would argue that... matters more than...</span>
+        <span class="ph-pill">Without..., a teacher cannot...</span>
+        <span class="ph-pill">John Corcoran is a good example of... because...</span>
+        <span class="ph-pill">I strongly disagree — I believe...</span>
+        <span class="ph-pill">What do you think about...?</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:#6a20a0;background:#100020">
+    <p style="font-weight:600;margin-bottom:.5rem;color:#c084fc">Part 3 — The John Corcoran question 🤔</p>
+    <p style="font-size:14px;color:#c8d8f0;margin-bottom:.75rem">John Corcoran was a teacher for 17 years — and he could not read. His students liked and respected him. Discuss:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:#c8d8f0;margin-bottom:.75rem">
+      <div style="background:#1a0030;border:1px solid #4a2a90;border-radius:8px;padding:.75rem">Does being a good teacher require all the qualities on your list — or can you be missing one and still be great?</div>
+      <div style="background:#1a0030;border:1px solid #4a2a90;border-radius:8px;padding:.75rem">John says he made a mistake becoming a teacher. Do you agree? Could empathy compensate for his limitation?</div>
+    </div>
+    <div class="timer-box">
+      <span style="font-size:13px;color:#7eb3f5">Discussion:</span>
+      <span class="timer-display" id="ts2">5:00</span>
+      <button class="btn btn-sm btn-amber" onclick="startTimer('ts2',300)">▶ Start</button>
+      <button class="btn btn-sm btn-outline" onclick="resetTimer('ts2',300)">↺</button>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(5)">← Grammar</button>
+    <button class="btn-nav next" onclick="goTo(7)">Wrap-up →</button>
+  </div>
+</div>
+
+<!-- ══════════ WRAP-UP ══════════ -->
+<div class="section" id="sec7">
+  <span class="tag tag-wrap">🎯 Wrap-up</span>
+  <div class="section-title">Before you go...</div>
+  <div class="exit-grid">
+    <div class="exit-card">
+      <div class="exit-num">1</div>
+      <div class="exit-desc">Write one sentence in the chat using past perfect or past perfect progressive about a teacher you remember.</div>
+    </div>
+    <div class="exit-card">
+      <div class="exit-num">2</div>
+      <div class="exit-desc">Which word from the word formation table was most surprising or useful for you today?</div>
+    </div>
+    <div class="exit-card">
+      <div class="exit-num">3</div>
+      <div class="exit-desc">One word that describes John Corcoran — and one word that describes what empathy means to you.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem;border-color:#4a2a90;background:#0d0f20">
+    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#b09aea;margin-bottom:.5rem">What is next</p>
+    <p style="font-size:14px;color:#c8d8f0">Class 7 continues Unit 4 Lesson 1 — Listening, Pronunciation, and more Speaking practice on what makes a great educator.</p>
+  </div>
+  <div style="text-align:center;margin-top:1.5rem">
+    <div style="font-size:2rem;margin-bottom:.5rem">🎓✅</div>
+    <p style="color:#7eb3f5;font-size:14px">Great work today!</p>
+  </div>
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo(6)">← Speaking</button>
+    <button class="btn-nav" onclick="goTo(0)">↩ Start</button>
+  </div>
+</div>
+
+</div>
+<script>
+// ── NAV ──
+var TOTAL = 8, cur = 0;
+function goTo(n) {
+  var ss = document.querySelectorAll('.section');
+  for (var i = 0; i < ss.length; i++) ss[i].classList.remove('active');
+  document.getElementById('sec' + n).classList.add('active');
+  cur = n; updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function updateProgress() {
+  var bar = document.getElementById('progressBar'); bar.innerHTML = '';
+  for (var i = 0; i < TOTAL; i++) {
+    var d = document.createElement('div');
+    d.className = 'pb-dot' + (i < cur ? ' done' : '') + (i === cur ? ' active' : '');
+    (function(idx){ d.onclick = function(){ goTo(idx); }; })(i);
+    bar.appendChild(d);
+  }
+}
+updateProgress();
+
+// ── TIMERS ──
+var timers = {};
+function startTimer(id, secs) {
+  if (timers[id]) clearInterval(timers[id]);
+  var el = document.getElementById(id);
+  var parts = (el.textContent || '').split(':');
+  var rem = (parts.length === 2) ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : secs;
+  if (rem <= 0) rem = secs;
+  timers[id] = setInterval(function() {
+    rem--;
+    var e = document.getElementById(id); if (!e) { clearInterval(timers[id]); return; }
+    var m = Math.floor(rem / 60), s = rem % 60;
+    e.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    e.classList.toggle('urgent', rem <= 30);
+    if (rem <= 0) { clearInterval(timers[id]); e.textContent = '0:00'; }
+  }, 1000);
+}
+function resetTimer(id, secs) {
+  if (timers[id]) clearInterval(timers[id]); delete timers[id];
+  var el = document.getElementById(id);
+  if (el) { var m = Math.floor(secs/60), s = secs%60; el.textContent = m+':'+(s<10?'0':'')+s; el.classList.remove('urgent'); }
+}
+
+// ══════════════════════
+// WARM-UP
+// ══════════════════════
+var votes = { agree: 0, disagree: 0 }, userVote = null;
+function castVote(v) {
+  if (userVote) { votes[userVote]--; }
+  userVote = v; votes[v]++;
+  var a = document.getElementById('voteAgree'), d = document.getElementById('voteDisagree');
+  a.className = 'vote-btn' + (v === 'agree' ? ' agree selected' : '');
+  d.className = 'vote-btn' + (v === 'disagree' ? ' disagree selected' : '');
+  var total = votes.agree + votes.disagree;
+  document.getElementById('voteResult').style.display = 'block';
+  document.getElementById('agreeCount').textContent = votes.agree;
+  document.getElementById('disagreeCount').textContent = votes.disagree;
+  document.getElementById('agreeBar').style.width = (total ? Math.round(votes.agree/total*100) : 0) + '%';
+  document.getElementById('disagreeBar').style.width = (total ? Math.round(votes.disagree/total*100) : 0) + '%';
+}
+
+var stmts = [
+  { text: '"The cost of tuition stops talented people from poor families from going to university."', tag: '💸 Cost' },
+  { text: '"If education is free, governments may not be able to afford quality teachers."', tag: '👨‍🏫 Quality' },
+  { text: '"Taxpayers should not have to pay for other people\'s university degrees."', tag: '🏛️ Taxpayers' },
+  { text: '"Countries with free higher education tend to have a more educated, productive workforce."', tag: '📈 Economy' },
+  { text: '"Students who pay for their education work harder because they value it more."', tag: '🧠 Motivation' }
+];
+function initStmts() {
+  var c = document.getElementById('stmtContainer'); c.innerHTML = '';
+  stmts.forEach(function(s, i) {
+    var d = document.createElement('div'); d.className = 'stmt-card';
+    d.innerHTML = '<div style="font-size:11px;font-weight:700;color:#7eb3f5;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">' + s.tag + '</div>'
+      + '<div class="stmt-text">' + s.text + '</div>'
+      + '<div class="stmt-votes">'
+      + '<button class="sv-btn sv-agree" onclick="pickStmt(' + i + ',this,\'agree\')">👍 Agree</button>'
+      + '<button class="sv-btn sv-disagree" onclick="pickStmt(' + i + ',this,\'disagree\')">👎 Disagree</button>'
+      + '<button class="sv-btn sv-neither" onclick="pickStmt(' + i + ',this,\'neither\')">🤔 Not sure</button>'
+      + '</div>'
+      + '<div class="sv-result" id="svr' + i + '">You chose — discuss your reason with your group!</div>';
+    c.appendChild(d);
+  });
+}
+function pickStmt(i, btn, val) {
+  var parent = btn.parentElement;
+  var btns = parent.querySelectorAll('.sv-btn');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove('picked');
+  btn.classList.add('picked');
+  document.getElementById('svr' + i).style.display = 'block';
+}
+initStmts();
+
+var chatRaceQs = [
+  { q: 'In your country, do more students go to public or private universities?', hint: 'Open answer — share your experience.' },
+  { q: 'Name one advantage of public universities.', hint: 'Think: cost, access, size...' },
+  { q: 'Name one advantage of private universities.', hint: 'Think: resources, reputation, class size...' },
+  { q: 'What does "tuition" mean?', hint: 'The money you pay to study at a university.' },
+  { q: 'Who is a "taxpayer"?', hint: 'Someone who pays tax to the government.' }
+];
+function initChatRace() {
+  var c = document.getElementById('chatRaceContainer'); c.innerHTML = '';
+  chatRaceQs.forEach(function(q, i) {
+    var d = document.createElement('div'); d.className = 'fib-row';
+    d.innerHTML = '<span style="color:#f39c12;font-weight:700">' + (i+1) + '. </span>' + q.q
+      + ' <span class="fib-inp" style="cursor:pointer;display:inline-block;padding:3px 12px;font-style:italic;color:#7eb3f5;background:#111f3a;border:1px solid #1e3a6e;border-radius:6px;font-size:13px" onclick="revealHint(this,\'' + q.hint.replace(/'/g,"\\'")+'\')">Show hint</span>';
+    c.appendChild(d);
+  });
+}
+function revealHint(el, hint) { el.textContent = '💡 ' + hint; el.style.color = '#2ecc71'; el.onclick = null; }
+initChatRace();
+
+// ══════════════════════
+// READING
+// ══════════════════════
+var readingParas = [
+  { id: 'P1', label: 'Paragraph 1', text: 'What qualities do you think a good educator needs to have? Most people would agree that a teacher needs to be well educated and able to read and write in order to help others learn those skills. Surely all teachers are able to read and write, aren\'t they? One man, John Corcoran, from New Mexico, has a remarkable story about how he got through high school and college even though he was illiterate. He didn\'t just graduate from college. He became a teacher!', key: 'illiterate' },
+  { id: 'P2', label: 'Paragraph 2', text: 'John\'s problems started in the second grade. By the end of the school year, most of the other students had learned the basics of reading, but John couldn\'t seem to grasp it. However, he was an intelligent child, and his teacher allowed him to pass to the next grade. By the time he finished the fifth grade, John had given up trying to read. Today, we would probably say John had dyslexia, but in those days, people didn\'t understand the condition.', key: 'given up' },
+  { id: 'P3', label: 'Paragraph 3', text: 'In high school, John was a good athlete who had excellent social skills. This helped him hide the fact that he couldn\'t read. When he took tests, he copied from other students or asked them to write the answers for him. By the time he went to college on an athletic scholarship, he had managed to pass all his tests without getting caught for cheating. Life got harder in college, though. Once, John broke into one of his professors\' offices to find exam papers so he could get the answers. He knew it wasn\'t right. He needed help, but he had no idea who to turn to.', key: 'hide' },
+  { id: 'P4', label: 'Paragraph 4', text: 'When John graduated, he worked as an athletics coach. He also taught social studies and typing. By the time he retired as a teacher, John had been teaching for 17 years. In all that time, he hadn\'t written on the board or written a comment on an assignment. In fact, he had never even read his students\' assignments. You might think John\'s students would be angry at him or feel that he had ruined their education. However, according to John, all his students liked and respected him, and some even say he was their favorite teacher.', key: 'respected' },
+  { id: 'P5', label: 'Paragraph 5', text: 'Eight years after leaving teaching, John saw a national literacy ad and decided it was finally time to learn to read. Admitting his problem wasn\'t easy, but John finally found the courage to tell his wife that he couldn\'t read and to ask a tutor to teach him. After keeping his illiteracy a secret for so many years, John has been on national TV shows to share his story. He now leads the John Corcoran Foundation and talks about his experiences in the hope that it encourages other people to seek help.', key: 'courage' }
+];
+function initReading() {
+  var c = document.getElementById('readingText');
+  c.innerHTML = '<h3>The Teacher Who Couldn\'t Read</h3>';
+  readingParas.forEach(function(p) {
+    var txt = p.text.replace(p.key, '<span class="highlight" onclick="clickHighlight(this)" data-key="' + p.key + '">' + p.key + '</span>');
+    c.innerHTML += '<p>' + txt + '</p>';
+  });
+}
+function clickHighlight(el) {
+  el.classList.toggle('found');
+}
+initReading();
+
+// PARA MATCH
+var paraPairs = [
+  { id: 'P1', label: 'Paragraph 1', purpose: 'Introduce John and hint at his secret' },
+  { id: 'P2', label: 'Paragraph 2', purpose: 'Describe how John\'s reading problems began' },
+  { id: 'P3', label: 'Paragraph 3', purpose: 'Explain how John hid his illiteracy in school' },
+  { id: 'P4', label: 'Paragraph 4', purpose: 'Show how John functioned as a teacher' },
+  { id: 'P5', label: 'Paragraph 5', purpose: 'Describe John\'s decision to seek help and go public' }
+];
+var paraSel = null, paraMatched = {};
+function initParaMatch() {
+  var left = document.getElementById('paraLeft'), right = document.getElementById('paraRight');
+  left.innerHTML = ''; right.innerHTML = ''; paraSel = null; paraMatched = {};
+  document.getElementById('paraFb').textContent = ''; document.getElementById('paraScore').textContent = '';
+  var shL = paraPairs.slice().sort(function(){ return Math.random()-.5; });
+  var shR = paraPairs.slice().sort(function(){ return Math.random()-.5; });
+  shL.forEach(function(p) {
+    var d = document.createElement('div'); d.className = 'para-item';
+    d.setAttribute('data-id', p.id); d.setAttribute('data-type', 'label');
+    d.innerHTML = '<div><div class="para-label">Paragraph</div>' + p.label + '</div>';
+    d.onclick = function(){ paraClick(d); }; left.appendChild(d);
+  });
+  shR.forEach(function(p) {
+    var d = document.createElement('div'); d.className = 'para-item';
+    d.setAttribute('data-id', p.id); d.setAttribute('data-type', 'purpose');
+    d.textContent = p.purpose;
+    d.onclick = function(){ paraClick(d); }; right.appendChild(d);
+  });
+}
+function paraClick(el) {
+  if (el.classList.contains('matched')) return;
+  if (!paraSel) { paraSel = el; el.classList.add('sel'); }
+  else {
+    var a = paraSel, b = el;
+    if (a === b) { a.classList.remove('sel'); paraSel = null; return; }
+    if (a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-type') !== b.getAttribute('data-type')) {
+      a.classList.remove('sel'); a.classList.add('matched'); b.classList.add('matched');
+      paraMatched[a.getAttribute('data-id')] = true;
+      document.getElementById('paraFb').style.color = '#2ecc71';
+      document.getElementById('paraFb').textContent = 'Correct match!';
+      var cnt = Object.keys(paraMatched).length;
+      document.getElementById('paraScore').textContent = cnt + ' / ' + paraPairs.length + ' matched';
+    } else {
+      a.classList.add('wf'); b.classList.add('wf');
+      document.getElementById('paraFb').style.color = '#e74c3c';
+      document.getElementById('paraFb').textContent = 'Not a match — try again!';
+      setTimeout(function(){ a.classList.remove('sel','wf'); b.classList.remove('wf'); }, 600);
+    }
+    paraSel = null;
+  }
+}
+initParaMatch();
+
+// COMPREHENSION
+var compData = [
+  { q: 'Why did John\'s first teacher let him pass to the next grade despite not being able to read?', ans: 'b', opts: { a: 'He had a medical certificate for dyslexia.', b: 'He was intelligent and the teacher gave him a chance.', c: 'He paid someone to take his tests.', d: 'He had already learned the basics of reading.' } },
+  { q: 'How did John get through college without being discovered?', ans: 'c', opts: { a: 'He only took oral exams.', b: 'He had a special agreement with professors.', c: 'He cheated and once broke into a professor\'s office.', d: 'He hired a full-time tutor.' } },
+  { q: 'What did John do differently as a teacher because of his illiteracy?', ans: 'a', opts: { a: 'He used discussions and educational movies instead of written work.', b: 'He only taught physical education.', c: 'He asked students to grade each other.', d: 'He always had an assistant read to students.' } },
+  { q: 'What did John say about his students\' attitude toward him?', ans: 'd', opts: { a: 'They were angry and felt cheated.', b: 'They did not care about him one way or the other.', c: 'A few respected him but most felt he was unfair.', d: 'They liked and respected him, and some said he was their favorite.' } },
+  { q: 'What finally motivated John to learn to read?', ans: 'b', opts: { a: 'His wife found out and insisted he get help.', b: 'He saw a national literacy advertisement.', c: 'One of his students discovered his secret.', d: 'His school board required it after he retired.' } }
+];
+var compScore = 0;
+function initComp() {
+  var c = document.getElementById('compContainer'); c.innerHTML = ''; compScore = 0;
+  compData.forEach(function(item, qi) {
+    var opts = Object.keys(item.opts).sort(function(){ return Math.random()-.5; });
+    var d = document.createElement('div'); d.className = 'q-box';
+    var optsHtml = opts.map(function(k) {
+      return '<div class="v-opt" onclick="pickComp(' + qi + ',\'' + k + '\',\'' + item.ans + '\',this)">' + k + ') ' + item.opts[k] + '</div>';
+    }).join('');
+    d.innerHTML = '<div class="q-text">' + (qi+1) + '. ' + item.q + '</div><div class="v-opts" style="grid-template-columns:1fr 1fr">' + optsHtml + '</div>';
+    c.appendChild(d);
+  });
+}
+function pickComp(qi, val, ans, el) {
+  if (el.classList.contains('correct')) return;
+  if (val === ans) {
+    el.classList.add('correct');
+    var sib = el.parentElement.querySelectorAll('.v-opt');
+    for (var i = 0; i < sib.length; i++) sib[i].onclick = null;
+    compScore++;
+    document.getElementById('compScore').textContent = 'Score: ' + compScore + ' / ' + compData.length;
+  } else { el.classList.add('wrong'); setTimeout(function(){ el.classList.remove('wrong'); }, 500); }
+}
+initComp();
+
+// EMPATHY
+var empathyData = [
+  { person: 'John\'s students while he was teaching', opts: ['Respected and inspired by him', 'Angry — they felt cheated', 'Unaware anything was wrong', 'Confused about his methods'] },
+  { person: 'John when he told his wife he couldn\'t read', opts: ['Relieved but scared', 'Excited to finally share', 'Completely confident', 'Frustrated with himself only'] },
+  { person: 'John when he broke into the professor\'s office', opts: ['Desperate and ashamed — he knew it was wrong', 'Proud of his resourcefulness', 'Calm and in control', 'Indifferent to what was right or wrong'] }
+];
+function initEmpathy() {
+  var c = document.getElementById('empathyContainer'); c.innerHTML = '';
+  empathyData.forEach(function(item, i) {
+    var d = document.createElement('div'); d.className = 'q-box';
+    var optsHtml = item.opts.map(function(o, j) {
+      return '<div class="v-opt" onclick="pickEmpathy(' + i + ',' + j + ',this)" style="text-align:left;padding:.6rem .9rem">' + o + '</div>';
+    }).join('');
+    d.innerHTML = '<div class="q-text" style="color:#c084fc">How did <strong>' + item.person + '</strong> most likely feel?</div>'
+      + '<div class="v-opts" style="grid-template-columns:1fr 1fr">' + optsHtml + '</div>'
+      + '<div id="ep' + i + '" style="font-size:12px;color:#7eb3f5;margin-top:.5rem;display:none">Now find a sentence in the text that supports your answer!</div>';
+    c.appendChild(d);
+  });
+}
+var empathyAnswers = [0, 0, 0]; // all first opts are "correct" interpretations based on text
+function pickEmpathy(qi, j, el) {
+  if (el.classList.contains('correct')) return;
+  var sib = el.parentElement.querySelectorAll('.v-opt');
+  for (var i = 0; i < sib.length; i++) sib[i].classList.remove('correct','wrong');
+  if (j === empathyAnswers[qi]) {
+    el.classList.add('correct');
+    for (var i = 0; i < sib.length; i++) sib[i].onclick = null;
+  } else { el.classList.add('wrong'); setTimeout(function(){ el.classList.remove('wrong'); }, 500); }
+  document.getElementById('ep' + qi).style.display = 'block';
+}
+initEmpathy();
+
+// ══════════════════════
+// POST-READING DISCUSSION
+// ══════════════════════
+var discussQs = [
+  { round: 'Round 1', q: 'John says he made a mistake becoming a teacher. Do you agree with him? Can someone who cannot read still be a good teacher? Why or why not?' },
+  { round: 'Round 2', q: 'His students liked and respected him — and some say he was their favourite teacher. What does this tell us about what really matters in a classroom?' },
+  { round: 'Round 3', q: 'John kept his secret for decades. What stopped him from asking for help earlier? Have you ever been afraid to admit you did not know something? What happened?' }
+];
+var discussIdx = 0;
+function renderDiscuss() {
+  var c = document.getElementById('discussCards'); c.innerHTML = '';
+  var item = discussQs[discussIdx];
+  var d = document.createElement('div'); d.className = 'q-box';
+  d.innerHTML = '<div style="font-size:11px;font-weight:700;color:#f39c12;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">' + item.round + ' of 3</div>'
+    + '<div style="font-size:1rem;color:#e8edf5;line-height:1.65;font-style:italic">' + item.q + '</div>';
+  c.appendChild(d);
+}
+function nextDiscuss() {
+  discussIdx = (discussIdx + 1) % discussQs.length;
+  renderDiscuss();
+  resetTimer('td', 180);
+}
+renderDiscuss();
+
+// ══════════════════════
+// VOCABULARY
+// ══════════════════════
+var wfRows = [
+  { noun: '', person: 'athlete', adj: '', verb: '', givenCol: 1 },
+  { noun: '', person: '', adj: '', verb: 'educate', givenCol: 3 },
+  { noun: '', person: '', adj: '', verb: 'respect', givenCol: 3 },
+  { noun: '', person: 'scholar', adj: '', verb: '', givenCol: 1 },
+  { noun: '', person: '', adj: '', verb: 'study', givenCol: 3 },
+  { noun: '', person: '', adj: '', verb: 'tutor', givenCol: 3 }
+];
+var wfAnswers = [
+  { noun: 'athletics', person: 'athlete', adj: 'athletic', verb: 'train / compete' },
+  { noun: 'education', person: 'educator / student', adj: 'educational', verb: 'educate' },
+  { noun: 'respect', person: 'someone respectable', adj: 'respectable / respected', verb: 'respect' },
+  { noun: 'scholarship', person: 'scholar', adj: 'scholarly', verb: 'study' },
+  { noun: 'study / studies', person: 'student', adj: 'studious', verb: 'study' },
+  { noun: 'tutoring / tutorial', person: 'tutor', adj: 'tutorial', verb: 'tutor' }
+];
+var colNames = ['noun', 'person', 'adj', 'verb'];
+function initWFTable() {
+  var tbody = document.getElementById('wfBody'); tbody.innerHTML = '';
+  wfRows.forEach(function(row, ri) {
+    var tr = document.createElement('tr');
+    colNames.forEach(function(col, ci) {
+      var td = document.createElement('td');
+      if (ci === row.givenCol) {
+        td.innerHTML = '<span class="wf-given">' + (col === 'noun' ? row.noun : col === 'person' ? row.person : col === 'adj' ? row.adj : row.verb) + '</span>';
+      } else {
+        td.innerHTML = '<input class="wf-inp" id="wf_' + ri + '_' + ci + '" placeholder="...">';
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+function checkWFTable() {
+  var ok = 0, total = 0;
+  wfRows.forEach(function(row, ri) {
+    colNames.forEach(function(col, ci) {
+      if (ci === row.givenCol) return;
+      var inp = document.getElementById('wf_' + ri + '_' + ci);
+      if (!inp) return;
+      total++;
+      var ans = wfAnswers[ri][col].toLowerCase();
+      var val = inp.value.trim().toLowerCase();
+      var accept = ans.split(' / ');
+      var correct = accept.indexOf(val) !== -1;
+      inp.classList.toggle('correct', correct);
+      inp.classList.toggle('wrong', !correct);
+      if (correct) ok++;
+      else { inp.title = 'Expected: ' + wfAnswers[ri][col]; }
+    });
+  });
+  var r = document.getElementById('wfResult');
+  r.style.color = ok === total ? '#2ecc71' : '#f39c12';
+  r.textContent = ok === total ? 'Excellent! All correct!' : ok + ' / ' + total + ' correct — hover red cells to see the expected answer.';
+}
+initWFTable();
+
+var vFibData = [
+  { before: 'Would you like to participate in', blank: 'athletics', after: 'when you are at college?', hint: 'athlete' },
+  { before: 'Thanks for your presentation. I found it very', blank: 'educational', after: '', hint: 'educate' },
+  { before: 'We have invited several', blank: 'respected', after: 'lecturers to speak to students this semester.', hint: 'respect' },
+  { before: 'Did you get the college', blank: 'scholarship', after: 'you applied for?', hint: 'scholar' },
+  { before: 'Were you very', blank: 'studious', after: 'when you were in high school?', hint: 'study' },
+  { before: 'The librarian\'s', blank: 'tutorial', after: 'on how to find sources was very helpful.', hint: 'tutor' }
+];
+function initVFib() {
+  var c = document.getElementById('vFibContainer'); c.innerHTML = '';
+  vFibData.forEach(function(item, i) {
+    var d = document.createElement('div'); d.className = 'fib-row';
+    d.innerHTML = (i+1) + '. ' + item.before + ' <input class="fib-inp" id="vf' + i + '" placeholder="(' + item.hint + ')"> ' + item.after;
+    c.appendChild(d);
+  });
+}
+function checkVFib() {
+  var ok = 0;
+  vFibData.forEach(function(item, i) {
+    var inp = document.getElementById('vf' + i);
+    var val = inp.value.trim().toLowerCase();
+    var accept = item.blank.toLowerCase().split(' / ');
+    var correct = accept.indexOf(val) !== -1;
+    inp.classList.toggle('correct', correct);
+    inp.classList.toggle('wrong', !correct);
+    if (correct) ok++;
+  });
+  var r = document.getElementById('vFibResult');
+  r.style.color = ok === vFibData.length ? '#2ecc71' : '#f39c12';
+  r.textContent = ok === vFibData.length ? 'Perfect!' : ok + ' / ' + vFibData.length + ' — check the red ones.';
+}
+initVFib();
+
+var vChoiceData = [
+  { q: 'She received a ______ to study medicine at Oxford.', ans: 'scholarship', opts: ['scholarship','scholar','scholarly','study'] },
+  { q: 'My uncle was a ______ in mathematics — he published over 30 papers.', ans: 'scholar', opts: ['scholarship','scholar','scholarly','study'] },
+  { q: 'The documentary was very ______ — I learned so much.', ans: 'educational', opts: ['education','educator','educational','educate'] },
+  { q: 'She wanted to be an ______ and inspire young people.', ans: 'educator', opts: ['education','educator','educational','educate'] },
+  { q: 'His ______ attitude impressed all the professors.', ans: 'studious', opts: ['studious','student','study','studies'] },
+  { q: 'The ______ program offered one-on-one support for struggling students.', ans: 'tutoring', opts: ['tutor','tutorial','tutoring','tutored'] },
+  { q: 'She was a very ______ teacher — everyone admired her.', ans: 'respected', opts: ['respect','respectful','respected','respectable'] },
+  { q: 'Playing competitive ______ in college requires a lot of discipline.', ans: 'athletics', opts: ['athlete','athletic','athletics','athletically'] }
+];
+var vChoiceScore = 0;
+function initVChoice() {
+  var c = document.getElementById('vChoiceContainer'); c.innerHTML = ''; vChoiceScore = 0;
+  vChoiceData.forEach(function(item, qi) {
+    var opts = item.opts.slice().sort(function(){ return Math.random()-.5; });
+    var d = document.createElement('div'); d.className = 'q-box';
+    var optsHtml = opts.map(function(o) {
+      return '<div class="v-opt" onclick="pickVC(' + qi + ',\'' + o + '\',\'' + item.ans + '\',this)">' + o + '</div>';
+    }).join('');
+    d.innerHTML = '<div class="q-text">' + (qi+1) + '. ' + item.q + '</div><div class="v-opts">' + optsHtml + '</div>';
+    c.appendChild(d);
+  });
+}
+function pickVC(qi, val, ans, el) {
+  if (el.classList.contains('correct')) return;
+  if (val === ans) {
+    el.classList.add('correct');
+    var sib = el.parentElement.querySelectorAll('.v-opt');
+    for (var i = 0; i < sib.length; i++) sib[i].onclick = null;
+    vChoiceScore++;
+    document.getElementById('vChoiceScore').textContent = 'Score: ' + vChoiceScore + ' / ' + vChoiceData.length;
+  } else { el.classList.add('wrong'); setTimeout(function(){ el.classList.remove('wrong'); }, 500); }
+}
+initVChoice();
+
+var sprintChallenges = [
+  'Give TWO adjectives from the root word "athlete".',
+  'Use "scholarship" and "scholar" in the SAME sentence.',
+  'What is the noun form of "educate"? Give the PERSON noun too.',
+  'Create a sentence using "studious" about a famous person.',
+  'What is the difference between "respectful" and "respected"? Give an example of each.',
+  'Use "tutorial" and "tutor" in two separate sentences.',
+  'Give a word family for "compete": noun, person, adjective.',
+  'Use "educational" and "educator" in sentences about John Corcoran.'
+];
+function initSprint() {
+  var c = document.getElementById('sprintContainer'); c.innerHTML = '';
+  sprintChallenges.forEach(function(ch, i) {
+    var d = document.createElement('div'); d.className = 'fib-row';
+    d.innerHTML = '<span style="color:#2ecc71;font-weight:700">' + (i+1) + '. </span>' + ch;
+    c.appendChild(d);
+  });
+}
+initSprint();
+
+// ══════════════════════
+// GRAMMAR
+// ══════════════════════
+var gramChoiceData = [
+  { q: 'Mozart ______ his first pieces of music by the time he was five years old.', ans: 'had written', opts: ['had written','had been writing'] },
+  { q: 'When I passed my final piano exam, I ______ the instrument for ten years.', ans: 'had been playing', opts: ['had played','had been playing'] },
+  { q: 'By the time he was two years old, Tristan Pang had already ______ how to solve high school math problems.', ans: 'learned', opts: ['learned','been learning'] },
+  { q: 'By the time he died, Einstein ______ the world of physics forever.', ans: 'had changed', opts: ['had changed','had been changing'] },
+  { q: 'Our lecturer forgot that we had already ______ the test and she gave it to us again!', ans: 'taken', opts: ['taken','been taking'] },
+  { q: 'When my tutor finally arrived, I ______ for twenty minutes.', ans: 'had been waiting', opts: ['had waited','had been waiting'] }
+];
+var gramChoiceScore = 0;
+function initGramChoice() {
+  var c = document.getElementById('gramChoiceContainer'); c.innerHTML = ''; gramChoiceScore = 0;
+  gramChoiceData.forEach(function(item, qi) {
+    var opts = item.opts.slice().sort(function(){ return Math.random()-.5; });
+    var d = document.createElement('div'); d.className = 'q-box';
+    var optsHtml = opts.map(function(o) {
+      return '<div class="v-opt" onclick="pickGC(' + qi + ',\'' + o.replace(/'/g,"\\'") + '\',\'' + item.ans.replace(/'/g,"\\'") + '\',this)">' + o + '</div>';
+    }).join('');
+    d.innerHTML = '<div class="q-text">' + (qi+1) + '. ' + item.q + '</div><div class="v-opts">' + optsHtml + '</div>';
+    c.appendChild(d);
+  });
+}
+function pickGC(qi, val, ans, el) {
+  if (el.classList.contains('correct')) return;
+  if (val === ans) {
+    el.classList.add('correct');
+    var sib = el.parentElement.querySelectorAll('.v-opt');
+    for (var i = 0; i < sib.length; i++) sib[i].onclick = null;
+    gramChoiceScore++;
+    document.getElementById('gramChoiceScore').textContent = 'Score: ' + gramChoiceScore + ' / ' + gramChoiceData.length;
+  } else { el.classList.add('wrong'); setTimeout(function(){ el.classList.remove('wrong'); }, 500); }
+}
+initGramChoice();
+
+var gramFibData = [
+  { before: 'When Peter Tabichi won the 2019 Global Teacher Prize, he', blank: 'had been working', after: 'at his school in Kenya for three years.', verb: 'work — PPP' },
+  { before: 'His family', blank: 'had inspired', after: 'him to become a teacher many years earlier.', verb: 'inspire — PP' },
+  { before: 'For many years, the school', blank: 'had been struggling', after: 'with children dropping out.', verb: 'struggle — PPP' },
+  { before: 'Within three years, the number of students', blank: 'had doubled', after: '', verb: 'double — PP' },
+  { before: 'The year before he won the prize, his school', blank: 'had won', after: 'first place in the Kenya Science Fair.', verb: 'win — PP' },
+  { before: 'Tabichi', blank: 'had been guiding', after: 'his students in developing a device for blind and deaf people.', verb: 'guide — PPP' }
+];
+function initGramFib() {
+  var c = document.getElementById('gramFibContainer'); c.innerHTML = '';
+  gramFibData.forEach(function(item, i) {
+    var d = document.createElement('div'); d.className = 'fib-row';
+    d.innerHTML = (i+1) + '. ' + item.before + ' <input class="fib-inp" id="gf' + i + '" placeholder="(' + item.verb + ')"> ' + item.after;
+    c.appendChild(d);
+  });
+}
+function checkGramFib() {
+  var ok = 0;
+  gramFibData.forEach(function(item, i) {
+    var inp = document.getElementById('gf' + i);
+    var val = inp.value.trim().toLowerCase();
+    var correct = val === item.blank.toLowerCase();
+    inp.classList.toggle('correct', correct);
+    inp.classList.toggle('wrong', !correct);
+    if (correct) ok++;
+  });
+  var r = document.getElementById('gramFibResult');
+  r.style.color = ok === gramFibData.length ? '#2ecc71' : '#f39c12';
+  r.textContent = ok === gramFibData.length ? 'All correct!' : ok + ' / ' + gramFibData.length + ' — check the red ones.';
+}
+initGramFib();
+
+// ══════════════════════
+// SPEAKING
+// ══════════════════════
+var qualities = [
+  { icon: '🗣️', label: 'Good communication skills' },
+  { icon: '⚖️', label: 'Fair to all students' },
+  { icon: '🙋', label: 'Admits when they do not know something' },
+  { icon: '❤️', label: 'Loves what they teach' },
+  { icon: '📏', label: 'Strict and keeps control' },
+  { icon: '🧭', label: 'Lets students choose what to study' },
+  { icon: '👂', label: 'Listens to student problems' },
+  { icon: '💪', label: 'Expects students to work hard' }
+];
+var qualityVotes = {};
+function initQualityGrid() {
+  var g = document.getElementById('qualityGrid'); g.innerHTML = '';
+  qualities.forEach(function(q, i) {
+    var d = document.createElement('div'); d.className = 'q-card';
+    d.innerHTML = '<div class="q-icon">' + q.icon + '</div><div class="q-label">' + q.label + '</div><div class="q-rating" id="qr' + i + '">Click to rate</div>';
+    var state = 0;
+    d.onclick = function() {
+      state = (state + 1) % 3;
+      d.className = 'q-card ' + ['', 'voted-a', 'voted-n', 'voted-d'][state + (state === 0 ? 0 : 0)];
+      if (state === 0) { d.className = 'q-card'; document.getElementById('qr' + i).textContent = 'Click to rate'; }
+      else if (state === 1) { d.className = 'q-card voted-a'; document.getElementById('qr' + i).textContent = '✅ Essential'; }
+      else if (state === 2) { d.className = 'q-card voted-n'; document.getElementById('qr' + i).textContent = '🟡 Nice to have'; }
+      qualityVotes[i] = state;
+    };
+    g.appendChild(d);
+  });
+}
+initQualityGrid();
+
+var spPrompts = [
+  'Which quality from your list would John Corcoran have struggled with the most? How did he compensate?',
+  'Can a teacher who lacks empathy still be effective? Give an example from your own experience.',
+  'Your partner rated "strict and keeps control" differently from you. Defend your rating.',
+  'Is it more important for a teacher to love their subject or to love their students? Why?',
+  'If you could remove one quality from the list and still be a great teacher, which would it be?',
+  'A teacher admits they do not know the answer to a question. Does this make them better or worse in your view?',
+  'Which quality matters most in a virtual class specifically — and why?',
+  'If John Corcoran were your teacher, which quality on the list do you think he had most strongly?'
+];
+function genSpeakPrompt() {
+  document.getElementById('spPrompt').textContent = spPrompts[Math.floor(Math.random() * spPrompts.length)];
+}
+</script>
+</body>
+</html>
